@@ -1,0 +1,346 @@
+<html>
+  <head>
+    <script src="https://aframe.io/releases/1.7.1/aframe.min.js"></script>
+  </head>
+  <body>
+    <a-scene>
+      <a-box position="0 2.5 -5" animation="property: position; to: 1 8 -10; dur: 2000; easing: linear; loop: true" color="#00ff7b">
+      </a-box>
+	  
+	  
+	      
+
+      <a-sphere position="0 1.25 3" radius="1.5" color="#EF2D5E">
+        <a-animation attribute="position"
+                     dur="2000"
+                     direction="alternate"
+                     from="0 1.25 -5"
+                     to="0 2.5 -5"
+                     repeat="indefinite">
+        </a-animation>
+      </a-sphere>
+      
+      <a-cylinder position="1 0.75 -3" radius="0.5" height="2.5" color="#FFC65D">
+        <a-animation attribute="scale"
+                     dur="3000"
+                     direction="alternate"
+                     from="1 1 1"
+                     to="1.2 1.5 1.2"
+                     repeat="indefinite">
+        </a-animation>
+      </a-cylinder>
+
+      <a-sphere position="2 1 -4" radius="0.8" color="#4CAF50">
+        <a-animation attribute="position"
+                     dur="4000"
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhanced A-Frame Interactive Scene</title>
+    <script src="https://aframe.io/releases/1.7.0/aframe.min.js"></script>
+    <!-- Компоненты для интерактивности и звука -->
+    <script src="https://unpkg.com/aframe-event-set-component@^4.2.1/dist/aframe-event-set-component.min.js"></script>
+    <script src="https://unpkg.com/aframe-environment-component@1.3.1/dist/aframe-environment-component.min.js"></script>
+</head>
+<body>
+    <a-scene>
+        <!-- ========== ОКРУЖЕНИЕ ========== -->
+        <a-entity environment="preset: forest; groundColor: #445822; grid: cross"></a-entity>
+        <a-sky color="#87CEEB"></a-sky>
+        
+        <!-- ========== ОРИГИНАЛЬНЫЕ ОБЪЕКТЫ С ИНТЕРАКТИВНОСТЬЮ ========== -->
+        <!-- Куб -->
+        <a-box id="main-box" 
+               position="0 3.8 -5" 
+               animation="property: rotation; to: 360 360 360; dur: 4000; easing: linear; loop: true"
+               animation__position="property: position; to: 1 8 -10; dur: 1000; easing: linear; loop: true"
+               color="#37ff00"
+               event-set__enter="_event: mouseenter; color: #00FFFF"
+               event-set__leave="_event: mouseleave; color: #37ff00"
+               event-set__click="_event: click; color: #FFD700"></a-box>
+        
+        <!-- Сфера с интерактивностью по клику -->
+        <a-sphere id="main-sphere" 
+                  position="0 1.25 -5" 
+                  radius="0.3"
+                  animation="property: position; to: 1 8 -10; dur: 2000; easing: linear; loop: true"
+                  color="#EF2D5E"
+                  event-set__click="_event: click; color: #FF00FF; scale: 1.5 1.5 1.5"
+                  event-set__clickreset="_event: mouseleave; color: #EF2D5E; scale: 1 1 1"></a-sphere>
+        
+        <!-- Цилиндр с интерактивностью по клику -->
+        <a-cylinder id="main-cylinder" 
+                    position="1 0.75 -3" 
+                    radius="0.5" 
+                    height="3.5"
+                    animation="property: position; to: 1 8 -10; dur: 2000; easing: linear; loop: true"
+                    color="#8c00ff"
+                    event-set__click="_event: click; color: #00FF00; scale: 1.2 1.2 1.2"
+                    event-set__clickreset="_event: mouseleave; color: #8c00ff; scale: 1 1 1"></a-cylinder>
+        
+        <!-- ========== ДОПОЛНИТЕЛЬНЫЕ ОБЪЕКТЫ ========== -->
+        <!-- Конус -->
+        <a-cone id="cone-object"
+                position="-2 2 -4"
+                radius-bottom="0.5"
+                radius-top="0"
+                height="2"
+                color="#FF5733"
+                animation="property: rotation; to: 0 360 0; dur: 3000; easing: linear; loop: true"
+                event-set__click="_event: click; color: #33FF57; animation: property: position; to: -2 4 -4; dur: 500; easing: easeInOutQuad; loop: false"></a-cone>
+        
+        <!-- Тор -->
+        <a-torus id="torus-object"
+                 position="2 1.5 -6"
+                 arc="360"
+                 radius="0.5"
+                 radius-tubular="0.1"
+                 color="#FFC300"
+                 animation="property: rotation; to: 90 0 90; dur: 2000; easing: linear; loop: true; dir: alternate"
+                 event-set__click="_event: click; color: #DAF7A6; animation: property: rotation; to: 360 360 360; dur: 1000; easing: linear; loop: true"></a-torus>
+        
+        <!-- Пирамида -->
+        <a-pyramid id="pyramid-object"
+                   position="-3 1 -2"
+                   width="1"
+                   depth="1"
+                   height="2"
+                   color="#C70039"
+                   animation="property: position; to: -3 3 -2; dur: 1500; easing: easeInOutSine; loop: true; dir: alternate"
+                   event-set__click="_event: click; color: #900C3F"></a-pyramid>
+        
+        <!-- Плоскость (земля) -->
+        <a-plane id="ground"
+                 position="0 0 -4"
+                 rotation="-90 0 0"
+                 width="30"
+                 height="30"
+                 color="#7D6608"
+                 shadow></a-plane>
+        
+        <!-- ========== ИСТОЧНИКИ СВЕТА ========== -->
+        <a-light position="15 10 -5" rotation="0 45 45" color="#ffffff" type="directional" intensity="0.8"></a-light>
+        <a-light position="0 5 5" color="#ffaaff" intensity="0.4"></a-light>
+        <a-light position="-5 3 -3" color="#aaffff" intensity="0.3"></a-light>
+        
+        <!-- ========== ЗВУКИ ========== -->
+        <!-- Фоновый звук -->
+        <a-sound src="https://cdn.aframe.io/360-image-gallery-boilerplate/audio/ambient.ogg"
+                 autoplay="true"
+                 loop="true"
+                 volume="0.3"
+                 position="0 2 0">
+        </a-sound>
+        
+        <!-- Звук при клике на сферу -->
+        <a-sound id="sphere-sound"
+                 src="https://cdn.aframe.io/360-image-gallery-boilerplate/audio/click.ogg"
+                 volume="0.5">
+        </a-sound>
+        
+        <!-- Позиционный звук возле тора -->
+        <a-sound src="https://cdn.aframe.io/basic-guide/audio/backgroundnoise.wav"
+                 autoplay="true"
+                 loop="true"
+                 volume="0.2"
+                 position="2 1.5 -6">
+        </a-sound>
+        
+        <!-- ========== КАМЕРА ========== -->
+        <a-camera position="0 1.6 5">
+            <a-cursor id="cursor"
+                      animation__click="property: scale; from: 0.1 0.1 0.1; to: 1 1 1; dur: 150"
+                      animation__fusing="property: scale; from: 1 1 1; to: 0.1 0.1 0.1; dur: 150"
+                      event-set__click="_event: click; scale: 0.2 0.2 0.2"
+                      fuse="true"
+                      fuse-timeout="500">
+            </a-cursor>
+        </a-camera>
+        
+        <!-- ========== ИНТЕРАКТИВНЫЕ КНОПКИ ========== -->
+        <!-- Контейнер для кнопок -->
+        <a-entity position="0 3 0">
+            <!-- Кнопка 1: Изменить все анимации -->
+            <a-box class="button" 
+                   position="-2 0.5 -1" 
+                   width="1" 
+                   height="0.3" 
+                   depth="0.1" 
+                   color="#3498DB"
+                   event-set__click="
+                       _event: click; 
+                       scale: 0.9 0.9 0.9;
+                       component: animation;
+                       on: box1;
+                       to: property: rotation; to: 0 720 0; dur: 1000; loop: true;
+                       on: sphere1;
+                       to: property: position; to: 0 3 -5; dur: 500; loop: true;
+                       on: cylinder1;
+                       to: property: rotation; to: 360 0 0; dur: 2000; loop: true">
+                <a-text value="SPEED UP" 
+                        align="center" 
+                        position="0 0 0.06" 
+                        color="white" 
+                        scale="2 2 2"></a-text>
+            </a-box>
+            
+            <!-- Кнопка 2: Изменить цвета объектов -->
+            <a-box class="button" 
+                   position="0 0.5 -1" 
+                   width="1" 
+                   height="0.3" 
+                   depth="0.1" 
+                   color="#2ECC71"
+                   event-set__click="
+                       _event: click; 
+                       scale: 0.9 0.9 0.9;
+                       color: #27AE60">
+                <a-text value="CHANGE COLORS" 
+                        align="center" 
+                        position="0 0 0.06" 
+                        color="white" 
+                        scale="1.5 1.5 1.5"></a-text>
+            </a-box>
+            
+            <!-- Кнопка 3: Сбросить все анимации -->
+            <a-box class="button" 
+                   position="2 0.5 -1" 
+                   width="1" 
+                   height="0.3" 
+                   depth="0.1" 
+                   color="#E74C3C"
+                   event-set__click="
+                       _event: click; 
+                       scale: 0.9 0.9 0.9;
+                       component: animation;
+                       on: box1;
+                       to: property: rotation; to: 360 360 360; dur: 4000; easing: linear; loop: true;
+                       on: sphere1;
+                       to: property: position; to: 1 8 -10; dur: 2000; easing: linear; loop: true;
+                       on: cylinder1;
+                       to: property: position; to: 1 8 -10; dur: 2000; easing: linear; loop: true">
+                <a-text value="RESET" 
+                        align="center" 
+                        position="0 0 0.06" 
+                        color="white" 
+                        scale="2 2 2"></a-text>
+            </a-box>
+            
+            <!-- Кнопка 4: Скрыть/показать дополнительные объекты -->
+            <a-box class="button" 
+                   position="0 0.5 -2" 
+                   width="1.2" 
+                   height="0.3" 
+                   depth="0.1" 
+                   color="#9B59B6"
+                   event-set__click="_event: click; scale: 0.9 0.9 0.9">
+                <a-text value="TOGGLE OBJECTS" 
+                        align="center" 
+                        position="0 0 0.06" 
+                        color="white" 
+                        scale="1.2 1.2 1.2"></a-text>
+            </a-box>
+        </a-entity>
+        
+        <!-- ========== ТЕКСТ ========== -->
+        <a-text value="Interactive A-Frame Scene" 
+                position="-2 4 -3" 
+                color="#a7fcd0" 
+                font="mozillavr" 
+                scale="2 2 2"></a-text>
+        
+        <a-text value="Click objects to interact!" 
+                position="-1.5 3.5 -3" 
+                color="#FFD700" 
+                font="mozillavr" 
+                scale="1.5 1.5 1.5"></a-text>
+    </a-scene>
+    
+    <!-- JavaScript для дополнительной интерактивности -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const scene = document.querySelector('a-scene');
+            
+            // Привязка звука к клику на сферу
+            const sphere = document.querySelector('#main-sphere');
+            const sphereSound = document.querySelector('#sphere-sound');
+            
+            sphere.addEventListener('click', function() {
+                sphereSound.components.sound.playSound();
+            });
+            
+            // Обработчик для кнопки изменения цветов
+            const colorButton = document.querySelectorAll('.button')[1];
+            colorButton.addEventListener('click', function() {
+                const colors = ['#FF5733', '#33FF57', '#3357FF', '#F333FF', '#FF33A1', '#33FFF6'];
+                
+                // Изменение цветов всех объектов
+                const objects = document.querySelectorAll('a-box, a-sphere, a-cylinder, a-cone, a-torus, a-pyramid');
+                objects.forEach(obj => {
+                    if (!obj.classList.contains('button')) {
+                        const randomColor = colors[Math.floor(Math.random() * colors.length)];
+                        obj.setAttribute('color', randomColor);
+                    }
+                });
+            });
+            
+            // Обработчик для кнопки скрытия/показа объектов
+            const toggleButton = document.querySelectorAll('.button')[3];
+            let objectsVisible = true;
+            const extraObjects = document.querySelectorAll('#cone-object, #torus-object, #pyramid-object');
+            
+            toggleButton.addEventListener('click', function() {
+                objectsVisible = !objectsVisible;
+                extraObjects.forEach(obj => {
+                    obj.setAttribute('visible', objectsVisible);
+                });
+                
+                // Изменение текста на кнопке
+                const buttonText = toggleButton.querySelector('a-text');
+                buttonText.setAttribute('value', objectsVisible ? 'HIDE OBJECTS' : 'SHOW OBJECTS');
+            });
+            
+            // Анимация кнопок при наведении
+            const buttons = document.querySelectorAll('.button');
+            buttons.forEach(button => {
+                button.addEventListener('mouseenter', function() {
+                    this.setAttribute('scale', '1.05 1.05 1.05');
+                    this.setAttribute('color', '#F1C40F');
+                });
+                
+                button.addEventListener('mouseleave', function() {
+                    this.setAttribute('scale', '1 1 1');
+                    // Возвращаем исходный цвет в зависимости от кнопки
+                    const buttonsArray = Array.from(buttons);
+                    const index = buttonsArray.indexOf(this);
+                    const colors = ['#3498DB', '#2ECC71', '#E74C3C', '#9B59B6'];
+                    this.setAttribute('color', colors[index]);
+                });
+            });
+        });
+    </script>
+    
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: Arial, sans-serif;
+        }
+        
+        .instructions {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            color: white;
+            background-color: rgba(0, 0, 0, 0.7);
+            padding: 10px;
+            border-radius: 5px;
+            z-index: 1000;
+            font-size: 14px;
+        }
+    </style>
+</body>
+</html>
