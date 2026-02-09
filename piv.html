@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>VR Mini-Game: Сбор объектов в башне | Соломенный Ю.Ю.</title>
+    <title>VR Mini-Game: Сбор объектов в башне</title>
     <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
     <style>
         body {
@@ -387,6 +387,11 @@
             ></a-entity>
         </a-entity>
         
+        <!-- Звуковой эффект для сбора -->
+        <a-sound src="https://cdn.aframe.io/360-image-gallery-boilerplate/audio/click.ogg" 
+                 autoplay="false" 
+                 id="collectSound"></a-sound>
+        
         <!-- Объекты для сбора с зелёно-фиолетовой тематикой -->
         <a-sphere 
             class="collectible" 
@@ -537,7 +542,7 @@
             }
         });
         
-        // Компонент для сбора объектов
+        // Компонент для сбора объектов с эффектом взрыва
         AFRAME.registerComponent('collectible', {
             init: function () {
                 this.el.addEventListener('click', () => {
@@ -553,44 +558,119 @@
                 this.el.isCollected = true;
                 
                 // Цвет объекта для эффектов
-                const color = this.el.getAttribute('color');
+                const color = this.el.getAttribute('color') || this.el.getAttribute('material').color;
+                const position = this.el.getAttribute('position');
                 
-                // Анимация сбора
-                this.el.setAttribute('animation', {
+                // 1. Анимация увеличения и изменения цвета
+                this.el.setAttribute('animation__expand', {
                     property: 'scale',
-                    to: '0 0 0',
-                    dur: 300,
+                    from: '1 1 1',
+                    to: '1.5 1.5 1.5',
+                    dur: 200,
                     easing: 'easeOutQuad'
                 });
                 
-                // Визуальный эффект с градиентными частицами
-                const position = this.el.getAttribute('position');
-                for (let i = 0; i < 3; i++) {
-                    const particle = document.createElement('a-entity');
-                    particle.setAttribute('position', position);
-                    particle.setAttribute('particle-system', {
-                        preset: 'default',
-                        color: i === 0 ? '#27ae60' : i === 1 ? '#9b59b6' : '#8e44ad',
-                        particleCount: 25,
-                        maxAge: 1.5,
-                        velocityValue: `${(Math.random()-0.5)*2} ${Math.random()*3} ${(Math.random()-0.5)*2}`
-                    });
-                    document.querySelector('a-scene').appendChild(particle);
+                this.el.setAttribute('animation__color', {
+                    property: 'material.color',
+                    from: color,
+                    to: '#FFFFFF',
+                    dur: 200,
+                    easing: 'easeOutQuad'
+                });
+                
+                // Создаём эффект взрыва через 200ms
+                setTimeout(() => {
+                    // 2. Создаём взрыв частиц
+                    this.createExplosionEffect(position, color);
                     
-                    setTimeout(() => {
-                        if (particle.parentNode) {
-                            particle.parentNode.removeChild(particle);
-                        }
-                    }, 1500);
+                    // 3. Анимация исчезновения объекта
+                    this.el.setAttribute('animation__shrink', {
+                        property: 'scale',
+                        from: '1.5 1.5 1.5',
+                        to: '0 0 0',
+                        dur: 150,
+                        easing: 'easeInQuad'
+                    });
+                    
+                    // 4. Анимация вращения при исчезновении
+                    this.el.setAttribute('animation__rotate', {
+                        property: 'rotation',
+                        to: '0 720 0',
+                        dur: 200,
+                        easing: 'easeOutCubic'
+                    });
+                    
+                }, 200);
+                
+                // Воспроизводим звук сбора
+                const collectSound = document.querySelector('#collectSound');
+                if (collectSound && collectSound.components.sound) {
+                    collectSound.components.sound.playSound();
                 }
                 
-                // Звуковой эффект
-                playSound('collect');
-                
+                // Удаляем объект через 500ms
                 setTimeout(() => {
                     if (this.el.parentNode) {
                         this.el.parentNode.removeChild(this.el);
                         updateScore();
+                    }
+                }, 500);
+            },
+            
+            createExplosionEffect: function(position, color) {
+                // Создаём основной взрыв частиц
+                const explosion = document.createElement('a-entity');
+                explosion.setAttribute('position', `${position.x} ${position.y} ${position.z}`);
+                
+                // Определяем цвета взрыва
+                let explosionColors = '#FFFF00 #FFA500 #FF0000';
+                if (color === '#27ae60' || color === '#2ecc71' || color === '#1abc9c') {
+                    explosionColors = '#00FF00 #00FF80 #27ae60 #2ecc71';
+                } else if (color === '#9b59b6' || color === '#8e44ad') {
+                    explosionColors = '#FF00FF #DDA0DD #9b59b6 #8e44ad';
+                }
+                
+                explosion.setAttribute('particle-system', {
+                    preset: 'default',
+                    color: explosionColors,
+                    particleCount: 60,
+                    maxAge: 1.2,
+                    velocityValue: '0 3 0',
+                    accelerationValue: '0 -4 0',
+                    size: 0.2,
+                    opacity: 0.9
+                });
+                
+                document.querySelector('a-scene').appendChild(explosion);
+                
+                // Удаляем взрыв через 1.2 секунды
+                setTimeout(() => {
+                    if (explosion.parentNode) {
+                        explosion.parentNode.removeChild(explosion);
+                    }
+                }, 1200);
+                
+                // Создаём световую вспышку
+                const flash = document.createElement('a-light');
+                flash.setAttribute('type', 'point');
+                flash.setAttribute('color', '#FFFF00');
+                flash.setAttribute('intensity', '5');
+                flash.setAttribute('distance', '15');
+                flash.setAttribute('position', `${position.x} ${position.y} ${position.z}`);
+                
+                flash.setAttribute('animation', {
+                    property: 'intensity',
+                    from: '5',
+                    to: '0',
+                    dur: '300',
+                    easing: 'easeOutQuad'
+                });
+                
+                document.querySelector('a-scene').appendChild(flash);
+                
+                setTimeout(() => {
+                    if (flash.parentNode) {
+                        flash.parentNode.removeChild(flash);
                     }
                 }, 300);
             }
@@ -603,7 +683,7 @@
         
         // Игровая логика
         let score = 0;
-        const totalObjects = document.querySelectorAll('.collectible').length;
+        const totalObjects = document.querySelectorAll('.collectible').length; // 5 объектов
         let timeLeft = 60;
         let gameActive = true;
         
@@ -615,29 +695,7 @@
         const gameMessageElement = document.getElementById('gameMessage');
         const restartBtn = document.getElementById('restartBtn');
         
-        // Звуковая система
-        function playSound(type) {
-            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
-            
-            if (type === 'collect') {
-                const oscillator = audioContext.createOscillator();
-                const gainNode = audioContext.createGain();
-                
-                oscillator.connect(gainNode);
-                gainNode.connect(audioContext.destination);
-                
-                oscillator.frequency.setValueAtTime(523.25, audioContext.currentTime); // До
-                oscillator.frequency.exponentialRampToValueAtTime(659.25, audioContext.currentTime + 0.2); // Ми
-                
-                gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
-                gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
-                
-                oscillator.start(audioContext.currentTime);
-                oscillator.stop(audioContext.currentTime + 0.3);
-            }
-        }
-        
-        // Обновление счёта
+        // Обновление счёта (старая версия)
         function updateScore() {
             score++;
             scoreBoard.textContent = `Собрано: ${score} / ${totalObjects}`;
@@ -656,7 +714,7 @@
             }
         }
         
-        // Таймер
+        // Таймер (старая версия)
         const timerInterval = setInterval(() => {
             if (!gameActive) return;
             
@@ -691,7 +749,7 @@
             }
         }, 1000);
         
-        // Завершение игры
+        // Завершение игры (старая версия)
         function endGame(isWin) {
             gameActive = false;
             clearInterval(timerInterval);
@@ -758,34 +816,10 @@
             oscillator.stop(audioContext.currentTime + 0.5);
         }
         
-        // Перезапуск игры
+        // Перезапуск игры (старая версия - просто перезагружает страницу)
         restartBtn.addEventListener('click', () => {
-            // Анимация исчезновения
-            gameOverElement.style.opacity = '1';
-            let opacity = 1;
-            const fadeOut = setInterval(() => {
-                opacity -= 0.05;
-                gameOverElement.style.opacity = opacity;
-                
-                if (opacity <= 0) {
-                    clearInterval(fadeOut);
-                    location.reload();
-                }
-            }, 20);
+            location.reload();
         });
-        
-        // Информация о разработчике
-        console.log('%c========================================', 'color: #27ae60; font-weight: bold;');
-        console.log('%cРазработчик: Соломенный Ю.Ю.', 'color: #9b59b6; font-size: 16px;');
-        console.log('%cПрактическая работа №2: Магическая башня', 'color: #27ae60; font-size: 14px;');
-        console.log('%cОсобенности:', 'color: #3498db;');
-        console.log('- Зелёно-фиолетовая градиентная тематика');
-        console.log('- Несколько окон с видом на луну');
-        console.log('- Треугольный прицел с анимацией');
-        console.log('- Магические анимированные объекты');
-        console.log('- Звуковое сопровождение и эффекты');
-        console.log('%cДата выполнения: ' + new Date().toLocaleDateString(), 'color: #e74c3c;');
-        console.log('%c========================================', 'color: #27ae60; font-weight: bold;');
     </script>
 </body>
 </html>
